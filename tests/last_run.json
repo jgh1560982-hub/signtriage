@@ -1,0 +1,35 @@
+{
+  "url": "http://127.0.0.1:38065/index.html",
+  "results": [
+    {
+      "test": "parser units",
+      "ok": true,
+      "detail": "parser: duration/pain/confidence-threshold units OK"
+    },
+    {
+      "test": "config.js shared key",
+      "ok": true,
+      "detail": "config.js shared publishable key picked up; secret key in config.js ignored"
+    },
+    {
+      "test": "sample patient flow (desktop + tablet screenshots)",
+      "ok": true,
+      "detail": "sample flow: 5 screens, Sign again, 5 High/1 Check badges, edit+feedback, download, copy OK"
+    },
+    {
+      "test": "mobile 390x844 responsive",
+      "ok": true,
+      "detail": "mobile 390x844: no horizontal overflow, touch targets >= 44px, screenshots OK"
+    },
+    {
+      "test": "live mode with mocked Sign-Speak API + camera",
+      "ok": true,
+      "detail": "live mode (mocked API): camera recording, upload, 6x files→translations→delete, feedback OK"
+    },
+    {
+      "test": "live error path (422)",
+      "ok": true,
+      "detail": "error path: 422 unsupported_media → message + retry/back, file deleted, no app errors"
+    }
+  ]
+}

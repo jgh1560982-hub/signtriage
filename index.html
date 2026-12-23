@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SignTriage — an ASL-speaking clinic check-in on a tablet: a signing avatar asks, the patient signs, IRIS 5 translates, the patient confirms, and the nurse gets a structured English summary.">
+  <meta name="theme-color" content="#1f4fd8">
+  <title>SignTriage — Sign your way in</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4"/><path d="M10 10V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M13 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M16 12V8.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3.5 15a1.6 1.6 0 0 1 2.7-1.7L7 14.5"/></svg>
+      </span>
+      <span class="brand-name">SignTriage</span>
+    </div>
+    <div class="topbar-right">
+      <span class="chip chip-mode" id="mode-chip">Sample mode · no key</span>
+      <span class="chip chip-demo">Demo prototype — no real medical information<span class="chip-long"> · built with the Sign-Speak API</span></span>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================================================ S0 · Welcome -->
+    <section id="screen-welcome" class="screen" data-screen="welcome">
+      <div class="welcome-grid">
+        <div class="welcome-copy">
+          <p class="eyebrow">Clinic check-in · American Sign Language</p>
+          <h1>Sign your way in.</h1>
+          <p class="lede">A signing avatar asks six short intake questions in ASL. You answer in ASL. IRIS 5 turns your signing into English, you confirm it, and your nurse gets a clear summary — no typing, no app, no account.</p>
+
+          <div class="cta-row">
+            <button type="button" id="btn-start" class="btn btn-primary btn-xl">Start in ASL</button>
+            <button type="button" id="btn-sample" class="btn btn-secondary btn-xl">Try a sample patient</button>
+          </div>
+          <p class="hint">“Try a sample patient” walks through all five screens with six pre-written sample answers. No camera and no Sign-Speak API calls are made in that mode.</p>
+
+          <label class="consent" for="consent-check">
+            <input type="checkbox" id="consent-check">
+            <span><strong>Demo prototype.</strong> Do not enter real medical information. Each answer video is sent to Sign-Speak for translation and deleted right after processing; clips stay in this browser tab only.</span>
+          </label>
+          <p class="inline-error" id="consent-error" role="alert" hidden>Tick the consent box above to start a real (camera) session — or use “Try a sample patient”, which needs no camera.</p>
+
+          <details class="key-panel" id="key-panel">
+            <summary>Judges &amp; developers: connect a Sign-Speak key <span class="key-state" id="key-state-pill">No key</span></summary>
+            <form id="key-form" class="key-form" novalidate>
+              <label for="key-input">Publishable key (<code>s8k_pk_…</code>) — kept for this tab only (sessionStorage)</label>
+              <div class="key-row">
+                <input type="password" id="key-input" name="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="s8k_pk_…">
+                <button type="submit" class="btn btn-secondary" id="btn-key-save">Save key</button>
+                <button type="button" class="btn btn-ghost" id="btn-key-clear">Clear</button>
+              </div>
+              <p class="key-note">Never paste a secret key (<code>s8k_sk_…</code>) into a browser. Create a publishable key with a per-key credit quota in the Sign-Speak portal.</p>
+              <p class="key-message" id="key-message" role="status"></p>
+            </form>
+          </details>
+        </div>
+
+        <aside class="welcome-art" aria-label="How SignTriage works">
+          <div class="avatar-stage avatar-stage-hero is-signing" id="hero-avatar-stage">
+            <svg class="avatar-svg" viewBox="0 0 240 240" role="img" aria-label="Signing avatar illustration">
+              <path class="av-torso" d="M48 236c6-46 36-68 72-68s66 22 72 68z"/>
+              <rect class="av-neck" x="106" y="138" width="28" height="34" rx="12"/>
+              <ellipse class="av-head" cx="120" cy="96" rx="38" ry="44"/>
+              <path class="av-hair" d="M82 90c2-30 20-46 38-46s36 16 38 46c-10-12-24-18-38-18s-28 6-38 18z"/>
+              <circle class="av-eye" cx="106" cy="98" r="3.6"/><circle class="av-eye" cx="134" cy="98" r="3.6"/>
+              <path class="av-mouth" d="M108 116c7 7 17 7 24 0"/>
+              <g class="arm arm-left"><path class="av-arm" d="M66 196C48 192 32 180 18 162"/><circle class="av-hand" cx="16" cy="158" r="12"/></g>
+              <g class="arm arm-right"><path class="av-arm" d="M174 196c18-4 34-16 48-34"/><circle class="av-hand" cx="224" cy="158" r="12"/></g>
+            </svg>
+            <span class="stage-pill"><span class="dot"></span> Signing avatar · ASL</span>
+          </div>
+          <ol class="how-steps">
+            <li><span class="step-num">1</span><div><strong>Avatar asks</strong><small>Six intake questions signed in ASL, with English captions</small></div></li>
+            <li><span class="step-num">2</span><div><strong>Patient signs</strong><small>The answer is recorded on the tablet — no typing</small></div></li>
+            <li><span class="step-num">3</span><div><strong>Patient confirms</strong><small>Nothing reaches the nurse before the patient says “Yes, that’s right”</small></div></li>
+            <li><span class="step-num">4</span><div><strong>Nurse gets the summary</strong><small>Structured fields, confidence badges, original clips, and one-tap correction feedback</small></div></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ S1 · Question -->
+    <section id="screen-question" class="screen" data-screen="question" hidden>
+      <div class="q-top">
+        <div class="q-top-left">
+          <div class="progress-dots" id="progress-dots" role="img" aria-label="Question 1 of 6"></div>
+          <span class="q-count" id="q-count">Question 1 of 6</span>
+        </div>
+        <span class="mode-pill" id="q-mode-pill">Sample mode</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-exit">Exit</button>
+      </div>
+      <div class="q-progress" id="q-progress" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Intake progress">
+        <div class="q-progress-fill" id="q-progress-fill"></div>
+      </div>
+
+      <div class="q-grid">
+        <div class="avatar-panel">
+          <div class="avatar-stage is-signing" id="question-avatar-stage">
+            <video id="avatar-video" class="avatar-video" playsinline muted preload="metadata" hidden></video>
+            <svg class="avatar-svg" viewBox="0 0 240 240" role="img" aria-label="Signing avatar illustration">
+              <path class="av-torso" d="M48 236c6-46 36-68 72-68s66 22 72 68z"/>
+              <rect class="av-neck" x="106" y="138" width="28" height="34" rx="12"/>
+              <ellipse class="av-head" cx="120" cy="96" rx="38" ry="44"/>
+              <path class="av-hair" d="M82 90c2-30 20-46 38-46s36 16 38 46c-10-12-24-18-38-18s-28 6-38 18z"/>
+              <circle class="av-eye" cx="106" cy="98" r="3.6"/><circle class="av-eye" cx="134" cy="98" r="3.6"/>
+              <path class="av-mouth" d="M108 116c7 7 17 7 24 0"/>
+              <g class="arm arm-left"><path class="av-arm" d="M66 196C48 192 32 180 18 162"/><circle class="av-hand" cx="16" cy="158" r="12"/></g>
+              <g class="arm arm-right"><path class="av-arm" d="M174 196c18-4 34-16 48-34"/><circle class="av-hand" cx="224" cy="158" r="12"/></g>
+            </svg>
+            <span class="stage-pill"><span class="dot"></span> <span id="avatar-pill-text">ASL question</span></span>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-replay">↻ Replay question</button>
+        </div>
+
+        <div class="q-panel">
+          <p class="q-field" id="q-field">Question 1 · Chief complaint</p>
+          <h2 class="q-text" id="q-text" tabindex="-1">What brings you in today?</h2>
+          <p class="q-hint" id="q-hint">Tell the nurse why you came in today.</p>
+          <p class="q-sample-note" id="q-sample-note" hidden>Sample mode — the answer to this question is pre-written sample data, not a live translation.</p>
+
+          <div class="answer-cta" id="answer-cta">
+            <button type="button" class="btn btn-primary btn-xl btn-block" id="btn-sign">Sign my answer</button>
+            <label class="btn btn-ghost btn-block upload-btn" for="file-input">Upload a video instead <input type="file" id="file-input" accept="video/*" hidden></label>
+          </div>
+
+          <div class="recorder" id="recorder-area" hidden>
+            <div class="recorder-view">
+              <video id="cam-preview" class="cam-preview" autoplay muted playsinline hidden></video>
+              <div class="sample-stage" id="sample-stage" hidden>
+                <svg class="avatar-svg" viewBox="0 0 240 240" aria-hidden="true">
+                  <path class="av-torso" d="M48 236c6-46 36-68 72-68s66 22 72 68z"/>
+                  <rect class="av-neck" x="106" y="138" width="28" height="34" rx="12"/>
+                  <ellipse class="av-head" cx="120" cy="96" rx="38" ry="44"/>
+                  <path class="av-hair" d="M82 90c2-30 20-46 38-46s36 16 38 46c-10-12-24-18-38-18s-28 6-38 18z"/>
+                  <circle class="av-eye" cx="106" cy="98" r="3.6"/><circle class="av-eye" cx="134" cy="98" r="3.6"/>
+                  <path class="av-mouth" d="M108 116c7 7 17 7 24 0"/>
+                  <g class="arm arm-left"><path class="av-arm" d="M66 196C48 192 32 180 18 162"/><circle class="av-hand" cx="16" cy="158" r="12"/></g>
+                  <g class="arm arm-right"><path class="av-arm" d="M174 196c18-4 34-16 48-34"/><circle class="av-hand" cx="224" cy="158" r="12"/></g>
+                </svg>
+                <p>Sample signing — demo clip, no camera</p>
+              </div>
+              <div class="rec-badge" id="rec-badge" aria-live="polite">3</div>
+            </div>
+            <div class="rec-bar"><div class="rec-bar-fill" id="rec-bar-fill"></div></div>
+            <div class="rec-row">
+              <span class="rec-status" id="rec-status">Get ready…</span>
+              <div class="rec-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-rec">Cancel</button>
+                <button type="button" class="btn btn-danger btn-lg" id="btn-stop-sign" disabled>Done signing</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="inline-error" id="q-error" role="alert" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ S2 · Processing -->
+    <section id="screen-processing" class="screen" data-screen="processing" hidden>
+      <div class="processing-card">
+        <div class="spinner" id="proc-spinner" aria-hidden="true"></div>
+        <p class="eyebrow" id="proc-eyebrow">Question 1 · Chief complaint</p>
+        <h2 id="proc-title">IRIS 5 is reading your signing…</h2>
+        <p id="proc-sub">This usually takes a few seconds.</p>
+        <ol class="proc-steps" id="proc-steps" aria-live="polite"></ol>
+        <p class="proc-almost" id="proc-almost" hidden>Almost there…</p>
+
+        <div class="proc-error" id="proc-error" hidden role="alert">
+          <h3 id="proc-error-title">We couldn’t finish this answer</h3>
+          <p id="proc-error-msg"></p>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="btn-proc-retry">Try again</button>
+            <button type="button" class="btn btn-secondary" id="btn-proc-again">Back to the question</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ S3 · Patient confirmation -->
+    <section id="screen-confirm" class="screen" data-screen="confirm" hidden>
+      <div class="confirm-wrap">
+        <div class="confirm-top">
+          <p class="eyebrow" id="confirm-eyebrow">Question 1 · Chief complaint</p>
+          <span class="mode-pill" id="confirm-mode-pill">Sample data</span>
+        </div>
+        <h2 class="confirm-question" id="confirm-question">What brings you in today?</h2>
+
+        <div class="answer-card" id="answer-card">
+          <p class="answer-card-label" id="answer-card-label">IRIS 5 heard:</p>
+          <p class="answer-text" id="confirm-text" aria-live="polite"></p>
+        </div>
+
+        <div class="low-badge" id="low-badge" role="status" hidden>
+          <span aria-hidden="true">⚠</span> Please check — sign again if this is not right.
+        </div>
+        <p class="conf-meta" id="conf-meta"></p>
+
+        <div class="cta-row confirm-cta">
+          <button type="button" class="btn btn-primary btn-xl" id="btn-confirm-yes">Yes, that’s right</button>
+          <button type="button" class="btn btn-secondary btn-xl" id="btn-confirm-again">Sign again</button>
+          <button type="button" class="btn btn-ghost" id="btn-play-clip" hidden>▶ Replay my clip</button>
+        </div>
+        <p class="confirm-foot">Nothing is sent to the nurse until you tap “Yes, that’s right”.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ S4 · Nurse summary -->
+    <section id="screen-summary" class="screen screen-wide" data-screen="summary" hidden>
+      <div class="summary-head">
+        <div class="summary-title">
+          <p class="eyebrow" id="sum-eyebrow">Nurse summary · Sample patient</p>
+          <h1>Intake summary</h1>
+          <p class="sum-meta" id="sum-meta"></p>
+        </div>
+        <div class="sum-actions no-print">
+          <button type="button" class="btn btn-secondary" id="btn-edit">Edit summary</button>
+          <button type="button" class="btn btn-secondary" id="btn-copy">Copy summary</button>
+          <button type="button" class="btn btn-secondary" id="btn-download">Download .txt</button>
+          <button type="button" class="btn btn-ghost" id="btn-new">New patient</button>
+        </div>
+      </div>
+
+      <div class="notice" id="sum-notice"></div>
+      <div class="field-list" id="field-list"></div>
+
+      <footer class="sum-footer">
+        <p class="sum-usage" id="usage-line"></p>
+        <p class="sum-legend">Confidence is IRIS 5’s relative score for the whole answer, not a probability. <span class="badge badge-check">Check</span> = below 0.55, or the answer could not be parsed. Patient confirmation is required before any answer appears here.</p>
+        <p class="sum-legend">Demo prototype — not for real medical use. No data is stored on a server by SignTriage; uploaded clips are deleted from Sign-Speak right after each translation.</p>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="clip-dialog" class="clip-dialog" aria-labelledby="clip-dialog-title">
+    <div class="dialog-head">
+      <h3 id="clip-dialog-title">Original answer clip</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-clip-close">Close</button>
+    </div>
+    <video id="clip-dialog-video" controls playsinline hidden></video>
+    <p id="clip-dialog-text" class="dialog-text" hidden></p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="clips/manifest.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="parser.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
