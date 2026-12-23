@@ -136,8 +136,8 @@
     model: 'iris.5.glance',
     creditsPerMinuteBatch: 0.5, // $0.125 / min, batch
     usdPerCredit: 0.25,
-    avatarCreditsPerMinute: 1.6, // slg.3, batch (shown in README)
-    avatarModel: 'slg.3',
+    avatarCreditsPerMinute: 1.6, // slg.3.md, batch (shown in README)
+    avatarModel: 'slg.3.md',
     avatarId: 'v2-subject-1',
     avatarBackground: '#1F4FD8'
   };

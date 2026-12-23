@@ -8,7 +8,7 @@
  *   DELETE /v1/files/{file_id}       (right after the translation finishes)
  *   POST   /v1/sign/translations     (model iris.5.glance, ase -> en, srt)
  *   GET    /v1/sign/translations/{id}(poll until completed)
- *   POST   /v1/sign/generations      (slg.3 avatar – used by scripts/make_question_clips.py)
+ *   POST   /v1/sign/generations      (slg.3.md avatar – used by scripts/make_question_clips.py)
  *   GET    /v1/sign/generations/{id}
  *   POST   /v1/feedback              (nurse correction attached to a segment_id)
  *
@@ -21,7 +21,7 @@
 
   var API_BASE = global.SIGNTRIAGE_API_BASE || 'https://api.sign-speak.com/v1';
   var DEFAULT_MODEL = 'iris.5.glance';
-  var AVATAR_MODEL = 'slg.3';
+  var AVATAR_MODEL = 'slg.3.md';
 
   function SignSpeakError(status, code, message, requestId, retryAfter) {
     var err = Error.call(this, message || ('Sign-Speak request failed (' + status + ')'));

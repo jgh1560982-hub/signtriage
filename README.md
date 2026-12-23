@@ -118,7 +118,7 @@ Client code: `api.js`.
 
 | # | Feature | Endpoint | Details |
 | --- | --- | --- | --- |
-| 1 | Six ASL question avatar videos | `POST /sign/generations` → `GET /sign/generations/{id}` | `model: slg.3`, `input: { text }`, `avatar: v2-subject-1`, `background: solid`, `background_color: #1F4FD8`. Build-time only: `scripts/make_question_clips.py` downloads the MP4s into `clips/` and rewrites `clips/manifest.js`. The browser plays whichever clips are listed there. |
+| 1 | Six ASL question avatar videos | `POST /sign/generations` → `GET /sign/generations/{id}` | `model: slg.3.md`, `input: { text }`, `avatar: v2-subject-1`, `background: solid`, `background_color: #1F4FD8`. Build-time only: `scripts/make_question_clips.py` downloads the MP4s into `clips/` and rewrites `clips/manifest.js`. The browser plays whichever clips are listed there. |
 | 2 | Upload the patient’s answer | `POST /files` | `multipart/form-data` with **`purpose` appended before `file`** (the API refuses a file sent first with 400). `GET /files/{id}` is polled until `status: ready` (`rejected` → user message). |
 | 3 | **ASL → English (IRIS 5)** | `POST /sign/translations` → `GET /sign/translations/{id}` | Body: `{ model: "iris.5.glance", input: { file_id }, sign_language: "ase", language: "en", response_format: "srt", metadata: { question: "q1", session, app } }`, header `Idempotency-Key: <uuid>`. 202 → `slrtx_…`; polled every 1 s until `completed` (reads `text`, `segments[]`, `confidence`, `caption_file.url`, `usage.input_seconds`). |
 | 4 | Delete the clip | `DELETE /files/{file_id}` | Called immediately after the translation completes — and also when it fails. |
@@ -141,8 +141,8 @@ Client code: `api.js`.
 The summary footer shows the live count of API requests and an estimated credit line
 (clearly marked *Estimate only — see GET /v1/usage*).
 
-**Question clips** (build-time, one-off): ~1 min of `slg.3` (1.6 credits/min) ≈ **1.6
-credits (~$0.40)**. See [`clips/README.md`](clips/README.md).
+**Question clips** (build-time, one-off): six clips of `slg.3.md` came to **14.025 s →
+0.374 credits (~$0.094)** at 1.6 credits/min. See [`clips/README.md`](clips/README.md).
 
 ---
 
@@ -161,7 +161,7 @@ credits (~$0.40)**. See [`clips/README.md`](clips/README.md).
 No third-party footage is bundled. If paid, consenting ASL signer clips are added later,
 they go under `clips/sample/` and are listed in `THIRD_PARTY.md` with the signer’s written
 consent, and are labelled in the demo video as *“Sample signing: ASL signer, paid,
-consented”*. Avatar-generated clips are labelled *“SignTriage avatar — Sign-Speak slg.3”*.
+consented”*. Avatar-generated clips are labelled *“SignTriage avatar — Sign-Speak slg.3.md”*.
 
 ---
 
@@ -304,7 +304,7 @@ shows the working app. Target **2:45**.
 - [ ] Add English narration + burned-in English captions; no third-party audio/images
 - [ ] Show the honest labels on screen: *Sample patient — demo data* (already visible in
       sample mode); if avatar clips are used: *“Question videos: SignTriage avatar —
-      Sign-Speak slg.3”*; if a human signer: *“Sample signing: ASL signer, paid, consented”*
+      Sign-Speak slg.3.md”*; if a human signer: *“Sample signing: ASL signer, paid, consented”*
 - [ ] Final length **≤ 3:00** (check the exported file, not the timeline)
 - [ ] Upload to YouTube as **Unlisted** (not Private); title “SignTriage — ASL clinic check-in
       (IRIS 5 Hackathon demo)”; description with demo URL + repo + honest notes; language English
@@ -342,7 +342,7 @@ Everything in SignTriage is new and was built during the Submission Period. It i
 **How is Sign-Speak’s technology integrated?** — 931 / 1,000 chars
 
 ```text
-SignTriage is a static web app that calls the Sign-Speak API directly from the browser with a quota-capped publishable key. (1) POST /v1/sign/generations (slg.3) creates the six ASL question avatar videos the question screen plays; scripts/make_question_clips.py generates them. (2) For each answer, POST /v1/files uploads the clip (purpose before file), GET /v1/files/{id} waits for ready, and POST /v1/sign/translations with model iris.5.glance (sign_language ase, language en, response_format srt, Idempotency-Key, metadata) turns the ASL into English text, timed segments and a confidence score. IRIS 5 Glance is the heart of the app: every word the nurse reads comes from it. (3) GET /v1/sign/translations/{id} polls until completed, then DELETE /v1/files/{id} removes the clip. (4) When the nurse corrects a field, POST /v1/feedback sends the segment_id, rating bad and the correction. Confidence below 0.55 is flagged Check.
+SignTriage is a static web app that calls the Sign-Speak API directly from the browser with a quota-capped publishable key. (1) POST /v1/sign/generations (slg.3.md) creates the six ASL question avatar videos the question screen plays; scripts/make_question_clips.py generates them. (2) For each answer, POST /v1/files uploads the clip (purpose before file), GET /v1/files/{id} waits for ready, and POST /v1/sign/translations with model iris.5.glance (sign_language ase, language en, response_format srt, Idempotency-Key, metadata) turns the ASL into English text, timed segments and a confidence score. IRIS 5 Glance is the heart of the app: every word the nurse reads comes from it. (3) GET /v1/sign/translations/{id} polls until completed, then DELETE /v1/files/{id} removes the clip. (4) When the nurse corrects a field, POST /v1/feedback sends the segment_id, rating bad and the correction. Confidence below 0.55 is flagged Check.
 ```
 
 **Technical verification** — 547 / 1,000 chars
@@ -373,7 +373,7 @@ signtriage-app/
 │   ├── manifest.js            window.SIGNTRIAGE_CLIPS = {} (written by the generation script)
 │   └── README.md              how to generate clips/q1.mp4 … q6.mp4
 ├── scripts/
-│   └── make_question_clips.py build-time: POST /sign/generations (slg.3) → clips/*.mp4 + manifest
+│   └── make_question_clips.py build-time: POST /sign/generations (slg.3.md) → clips/*.mp4 + manifest
 ├── tests/
 │   ├── test_e2e.py            Playwright end-to-end suite (6 tests, mocked API for live mode)
 │   └── last_run.json          result of the last run

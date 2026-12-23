@@ -12,4 +12,4 @@
  * can still paste a publishable key in the "Judges & developers" panel — it is
  * kept in sessionStorage for that tab only.
  */
-window.SIGNTRIAGE_PUBLISHABLE_KEY = '';
+window.SIGNTRIAGE_PUBLISHABLE_KEY = 's8k_pk_e792cec3e9dfd28dcfefd7227340dd1ee1abd02cdad5d8eab6b3d6b80f5ae51b';

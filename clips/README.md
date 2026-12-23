@@ -16,10 +16,12 @@ export SIGN_SPEAK_API_KEY="s8k_sk_…"        # SECRET key — local machine onl
 python3 scripts/make_question_clips.py      # → clips/q1.mp4 … clips/q6.mp4 + manifest.js
 ```
 
-The script calls `POST /v1/sign/generations` (`model: slg.3`, `avatar: v2-subject-1`,
+The script calls `POST /v1/sign/generations` (`model: slg.3.md`, `avatar: v2-subject-1`,
 `background: solid`, `background_color: #1F4FD8`), polls
-`GET /v1/sign/generations/{id}` until `completed`, downloads `output.url`, deletes the
-server-side output file, and rewrites `clips/manifest.js`.
+`GET /v1/sign/generations/{id}` until `completed`, downloads `output.url` (pre-signed;
+do not send an `Authorization` header to S3), and rewrites `clips/manifest.js`.
+Generated output media is kept by Sign-Speak for 30 days and then removed automatically;
+the MP4s committed in `clips/` are the durable copy.
 
 - Questions (keep in sync with `QUESTIONS` in `sample-data.js`):
   - Q1 "What brings you in today?"
@@ -28,9 +30,11 @@ server-side output file, and rewrites `clips/manifest.js`.
   - Q4 "Are you allergic to any medicines?"
   - Q5 "What medicines do you take every day?"
   - Q6 "Anything else the nurse should know?"
-- Estimated cost: ~10 s per clip × 6 ≈ 1 minute of `slg.3` → **≈ 1.6 credits (~$0.40)** at
-  $0.40/min (1.6 credits/min). Check `GET /avatars` first if you want a different avatar id
-  (`v2-subject-1`, `v2-subject-2`, `v2-subject-3` support the solid backdrop).
+- Actual generation (2026-12-23): six clips, **14.025 s** of `slg.3.md` → **0.374 credits**
+  (~$0.094) at $0.40/min (1.6 credits/min). Check `GET /avatars` first if you want a
+  different avatar id (`v2-subject-1`, `v2-subject-2`, `v2-subject-3` support the solid
+  backdrop). Re-running with `--reuse-existing` reuses an already-completed generation
+  for the same question instead of creating a second billed job.
 - Avatar videos are generated with Sign-Speak's own signing avatar (our API output). Label
   them honestly in the demo video: *"Question videos: SignTriage avatar, Sign-Speak slg.3."*
 - No third-party ASL footage is bundled in this repository. If paid signer clips are added

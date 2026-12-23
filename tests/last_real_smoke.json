@@ -1,0 +1,197 @@
+{
+  "url": "http://127.0.0.1:52995/index.html",
+  "ok": true,
+  "steps": [
+    {
+      "name": "config.js publishable key loaded",
+      "ok": true
+    },
+    {
+      "name": "real avatar video plays on question screen",
+      "ok": true
+    },
+    {
+      "name": "live upload → IRIS 5 translation → confirmation",
+      "ok": true
+    },
+    {
+      "name": "real API calls observed",
+      "ok": true,
+      "calls": 15,
+      "sequence": [
+        [
+          "POST",
+          "/v1/files"
+        ],
+        [
+          "GET",
+          "/v1/files/file_f45f9f1624524901b59317213ad6bab7"
+        ],
+        [
+          "GET",
+          "/v1/files/file_f45f9f1624524901b59317213ad6bab7"
+        ],
+        [
+          "POST",
+          "/v1/sign/translations"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "GET",
+          "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735"
+        ],
+        [
+          "DELETE",
+          "/v1/files/file_f45f9f1624524901b59317213ad6bab7"
+        ]
+      ]
+    }
+  ],
+  "api_calls": [
+    {
+      "method": "POST",
+      "path": "/v1/files",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/v1/files/file_f45f9f1624524901b59317213ad6bab7",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/files/file_f45f9f1624524901b59317213ad6bab7",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sign/translations",
+      "status": 202
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sign/translations/slrtx_9ba3930bd4834de38e8277dc73d7f735",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/files/file_f45f9f1624524901b59317213ad6bab7",
+      "status": 200
+    }
+  ],
+  "video": {
+    "src": "http://127.0.0.1:52995/clips/q1.mp4",
+    "w": 628,
+    "h": 512,
+    "duration": 1.65,
+    "readyState": 4,
+    "muted": true,
+    "loop": false,
+    "playsInline": true,
+    "playback": {
+      "currentTime": 0.3499,
+      "paused": false,
+      "ended": false
+    }
+  },
+  "screenshots": [
+    "screenshots/11-question-avatar-video-real.png",
+    "screenshots/12-live-iris-real-confirm.png"
+  ],
+  "live": {
+    "text": "What brought you in today?",
+    "confidence": 0.98738072007763,
+    "usageSeconds": 1.667,
+    "translationId": "slrtx_9ba3930bd4834de38e8277dc73d7f735",
+    "segments": [
+      {
+        "id": "seg_16e34f46c7724515b53849d5566224ef",
+        "start": 0.3,
+        "end": 1.6
+      }
+    ],
+    "confirm_meta": "Live IRIS 5 translation · Confidence 0.99 (relative score, not a probability) · clip 1.7 s"
+  },
+  "console_errors": [],
+  "page_errors": []
+}

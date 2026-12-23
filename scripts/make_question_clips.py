@@ -5,7 +5,7 @@ SignTriage — generate the six ASL question avatar videos.
 Calls the Sign-Speak API once per question:
 
     POST https://api.sign-speak.com/v1/sign/generations
-         { "model": "slg.3", "input": { "text": "<question>" },
+         { "model": "slg.3.md", "input": { "text": "<question>" },
            "avatar": "v2-subject-1", "background": "solid",
            "background_color": "#1F4FD8", "metadata": { "question": "q1" } }
     GET  https://api.sign-speak.com/v1/sign/generations/{id}   (poll until completed)
@@ -24,10 +24,10 @@ Usage
 Notes
   - This script is a build-time helper. The web app itself never sees a secret key
     and never calls /sign/generations from the browser.
-  - Estimated cost: 6 questions x ~10 s = ~1 min of slg.3 → about 1.6 credits (~$0.40).
-  - Output URLs are short-lived and Sign-Speak removes media after 30 days, so the
-    MP4s are downloaded into clips/ (commit them) and the server-side output file is
-    deleted right after the download.
+  - Estimated cost: 6 questions x ~10 s = ~1 min of slg.3.md → about 1.6 credits (~$0.40).
+  - Output URLs are short-lived and Sign-Speak removes generated media after 30 days,
+    so the MP4s are downloaded into clips/ (commit them). Generated output files are
+    managed by Sign-Speak; DELETE /files/{id} applies only to uploaded input files.
   - Needs only the Python standard library (3.8+).
 """
 import argparse
@@ -56,10 +56,10 @@ QUESTIONS = [
 ]
 
 
-def request_json(method, path, key, payload=None, headers=None, raw=False):
+def request_json(method, path, key, payload=None, headers=None, raw=False, auth=True):
     url = (path if path.startswith("http") else API_BASE + path)
     body = None
-    req_headers = {"Authorization": "Bearer " + key}
+    req_headers = {"Authorization": "Bearer " + key} if auth else {}
     if headers:
         req_headers.update(headers)
     if payload is not None:
@@ -84,22 +84,46 @@ def request_json(method, path, key, payload=None, headers=None, raw=False):
         return None
 
 
-def generate_one(key, qid, text, avatar, background_color, poll_seconds):
-    print(f"[{qid}] POST /sign/generations  «{text}»")
-    job = request_json(
-        "POST",
-        "/sign/generations",
-        key,
-        payload={
-            "model": "slg.3",
-            "input": {"text": text},
-            "avatar": avatar,
-            "background": "solid",
-            "background_color": background_color,
-            "metadata": {"question": qid, "app": "SignTriage"},
-        },
-        headers={"Idempotency-Key": str(uuid.uuid4())},
-    )
+def find_existing_generation(key, qid, avatar, background_color):
+    """Return a completed SignTriage job for this question, so a retry after a
+    download/network error does not create (and bill) a second generation."""
+    data = request_json("GET", "/sign/generations?limit=100", key)
+    jobs = data.get("data", []) if isinstance(data, dict) else []
+    for job in jobs:
+        meta = job.get("metadata") or {}
+        if (
+            job.get("status") == "completed"
+            and job.get("model") == "slg.3.md"
+            and job.get("avatar") == avatar
+            and job.get("background") == "solid"
+            and job.get("background_color") == background_color
+            and meta.get("question") == qid
+            and meta.get("app") == "SignTriage"
+        ):
+            return job
+    return None
+
+
+def generate_one(key, qid, text, avatar, background_color, poll_seconds, reuse_existing=False):
+    job = find_existing_generation(key, qid, avatar, background_color) if reuse_existing else None
+    if job is not None:
+        print(f"[{qid}] reusing completed generation {job['id']}")
+    else:
+        print(f"[{qid}] POST /sign/generations  «{text}»")
+        job = request_json(
+            "POST",
+            "/sign/generations",
+            key,
+            payload={
+                "model": "slg.3.md",
+                "input": {"text": text},
+                "avatar": avatar,
+                "background": "solid",
+                "background_color": background_color,
+                "metadata": {"question": qid, "app": "SignTriage"},
+            },
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
     gen_id = job["id"]
     started = time.time()
     while True:
@@ -118,18 +142,17 @@ def generate_one(key, qid, text, avatar, background_color, poll_seconds):
     url = output.get("url")
     if not url:
         raise SystemExit(f"[{qid}] completed but no output.url: {job}")
-    mp4 = request_json("GET", url, key, raw=True)  # url is absolute; key header is harmless on the signed CDN URL
+    # output.url is an absolute pre-signed S3 URL. Sending an Authorization
+    # header as well makes S3 reject the request, so download without auth.
+    mp4 = request_json("GET", url, key, raw=True, auth=False)
     out_path = CLIPS_DIR / f"{qid}.mp4"
     out_path.write_bytes(mp4)
     print(f"[{qid}] saved {out_path.relative_to(ROOT)} ({len(mp4) / 1024:.0f} KB)")
 
-    # best effort: remove the output file from Sign-Speak after downloading it
+    # Generated output media stays on Sign-Speak for 30 days and is removed
+    # automatically. DELETE /v1/files/{id} is only for uploaded input files, so
+    # do not call it with an output file_id (it returns 404).
     file_id = output.get("file_id")
-    if file_id:
-        try:
-            request_json("DELETE", f"/files/{file_id}", key)
-        except SystemExit as exc:  # not fatal
-            print(f"[{qid}]   note: could not delete output file {file_id}: {exc}")
 
     return {
         "question": qid,
@@ -159,7 +182,7 @@ def write_manifests(records):
     existing_js = CLIPS_DIR / "manifest.js"
     js = (
         "/* SignTriage — avatar question clips manifest (written by scripts/make_question_clips.py).\n"
-        " * Generated with POST /v1/sign/generations (model slg.3). Do not edit by hand. */\n"
+        " * Generated with POST /v1/sign/generations (model slg.3.md). Do not edit by hand. */\n"
         "window.SIGNTRIAGE_CLIPS = " + json.dumps(ordered, indent=2) + ";\n"
     )
     existing_js.write_text(js, encoding="utf-8")
@@ -183,6 +206,11 @@ def main():
     parser.add_argument("--avatar", default="v2-subject-1", help="avatar id from GET /avatars (default: v2-subject-1)")
     parser.add_argument("--background-color", default="#1F4FD8", help="backdrop for background: solid (default #1F4FD8)")
     parser.add_argument("--poll-seconds", type=float, default=2.0, help="polling interval (default 2 s)")
+    parser.add_argument(
+        "--reuse-existing",
+        action="store_true",
+        help="reuse a completed SignTriage generation for the same question instead of creating a new one",
+    )
     args = parser.parse_args()
 
     key = os.environ.get("SIGN_SPEAK_API_KEY", "").strip()
@@ -195,7 +223,7 @@ def main():
     todo = [(qid, text) for qid, text in QUESTIONS if not args.only or qid in args.only]
     records = []
     for qid, text in todo:
-        records.append(generate_one(key, qid, text, args.avatar, args.background_color, args.poll_seconds))
+        records.append(generate_one(key, qid, text, args.avatar, args.background_color, args.poll_seconds, args.reuse_existing))
     write_manifests(records)
     total = sum((r.get("usage") or {}).get("input_seconds", 0) or 0 for r in records)
     print(f"done: {len(records)} clip(s), {total:.1f} s of signing generated")

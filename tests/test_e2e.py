@@ -101,11 +101,17 @@ class PageBundle:
         return path
 
 
-def new_page(browser, url, viewport=(1280, 800), extra=None):
+def new_page(browser, url, viewport=(1280, 800), extra=None, empty_config=True):
     ctx_kwargs = {"viewport": {"width": viewport[0], "height": viewport[1]}}
     if extra:
         ctx_kwargs.update(extra)
     ctx = browser.new_context(**ctx_kwargs)
+    if empty_config:
+        # Keep tests isolated from the deployed publishable key in config.js.
+        ctx.route(
+            "**/config.js",
+            lambda route, request: route.fulfill(status=200, content_type="application/javascript", body="window.SIGNTRIAGE_PUBLISHABLE_KEY = '';"),
+        )
     page = ctx.new_page()
     return PageBundle(ctx, page, url)
 
@@ -194,7 +200,7 @@ def test_parser_units(browser, url):
 
 def test_shared_key_config(browser, url):
     """Deployment: a quota-capped publishable key in config.js is picked up without typing."""
-    b = new_page(browser, url)
+    b = new_page(browser, url, empty_config=False)
     b.context.route(
         "**/config.js",
         lambda route, request: route.fulfill(status=200, content_type="application/javascript", body="window.SIGNTRIAGE_PUBLISHABLE_KEY = 's8k_pk_shared_demo_key_123456';"),
@@ -271,7 +277,21 @@ def test_sample_flow_desktop_tablet(browser, url):
 
     # --- "Replay question" does not break anything
     page.click("#btn-replay")
-    assert_true("is-signing" in page.get_attribute("#question-avatar-stage", "class"), "avatar keeps signing after replay")
+    if page.is_visible("#avatar-video"):
+        # A real clip is installed: replay restarts the video instead of the CSS animation.
+        page.wait_for_function(
+            """() => { const v = document.getElementById('avatar-video');
+                return v && !v.hidden && v.readyState >= 2 && v.videoWidth > 0
+                    && (v.currentTime > 0.05 || v.ended); }""",
+            timeout=5000,
+        )
+        info = page.evaluate("""() => { const v = document.getElementById('avatar-video');
+            return { hidden: v.hidden, ready: v.readyState, w: v.videoWidth, h: v.videoHeight, src: v.currentSrc }; }""")
+        assert_true(not info["hidden"] and info["ready"] >= 2, f"real avatar video is ready: {info}")
+        assert_true(info["w"] > 0 and info["h"] > 0, f"real avatar video has dimensions: {info}")
+        assert_contains(info["src"], "/clips/q1.mp4", "Q1 plays clips/q1.mp4")
+    else:
+        assert_true("is-signing" in page.get_attribute("#question-avatar-stage", "class"), "avatar keeps signing after replay")
 
     # --- Q1: sign → processing → confirm (high confidence) → Sign again (re-record) → confirm
     page.click("#btn-sign")

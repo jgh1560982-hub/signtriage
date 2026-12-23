@@ -1,0 +1,100 @@
+{
+  "clips": [
+    {
+      "question": "q1",
+      "text": "What brings you in today?",
+      "generation_id": "slggen_e392409d71074f1e9b33752089bdb611",
+      "model": "slg.3.md",
+      "avatar": "v2-subject-1",
+      "background": "solid",
+      "background_color": "#1F4FD8",
+      "output_file_id": "file_0825a800bbfa451196f0c294bf34da2f",
+      "duration_sec": 1.65,
+      "usage": {
+        "input_seconds": 1.65
+      },
+      "saved": "clips/q1.mp4",
+      "generated_at": "2026-12-23T08:15:32+00:00"
+    },
+    {
+      "question": "q2",
+      "text": "How long has this been going on?",
+      "generation_id": "slggen_73c1c5e20e804de5a28d902d99026bee",
+      "model": "slg.3.md",
+      "avatar": "v2-subject-1",
+      "background": "solid",
+      "background_color": "#1F4FD8",
+      "output_file_id": "file_4309302c6f594a36bc2b6829ebabc183",
+      "duration_sec": 2.6,
+      "usage": {
+        "input_seconds": 2.6
+      },
+      "saved": "clips/q2.mp4",
+      "generated_at": "2026-12-23T08:15:41+00:00"
+    },
+    {
+      "question": "q3",
+      "text": "On a scale of one to ten, how bad is the pain right now?",
+      "generation_id": "slggen_3507c38c2aef4e7da45b515f51a19141",
+      "model": "slg.3.md",
+      "avatar": "v2-subject-1",
+      "background": "solid",
+      "background_color": "#1F4FD8",
+      "output_file_id": "file_4f95213d4a424aa69c13e0301afd25f3",
+      "duration_sec": 3.75,
+      "usage": {
+        "input_seconds": 3.75
+      },
+      "saved": "clips/q3.mp4",
+      "generated_at": "2026-12-23T08:15:51+00:00"
+    },
+    {
+      "question": "q4",
+      "text": "Are you allergic to any medicines?",
+      "generation_id": "slggen_8d255474edd74a3a8f439bfe44e5d6dd",
+      "model": "slg.3.md",
+      "avatar": "v2-subject-1",
+      "background": "solid",
+      "background_color": "#1F4FD8",
+      "output_file_id": "file_ee3721376f8b43fca4b5468e3d59fd14",
+      "duration_sec": 1.525,
+      "usage": {
+        "input_seconds": 1.525
+      },
+      "saved": "clips/q4.mp4",
+      "generated_at": "2026-12-23T08:15:57+00:00"
+    },
+    {
+      "question": "q5",
+      "text": "What medicines do you take every day?",
+      "generation_id": "slggen_b7e6c8558d43495fb43479d962a397a0",
+      "model": "slg.3.md",
+      "avatar": "v2-subject-1",
+      "background": "solid",
+      "background_color": "#1F4FD8",
+      "output_file_id": "file_4dc4bb3dcf49477299d51af66a7680e9",
+      "duration_sec": 2.2,
+      "usage": {
+        "input_seconds": 2.2
+      },
+      "saved": "clips/q5.mp4",
+      "generated_at": "2026-12-23T08:16:04+00:00"
+    },
+    {
+      "question": "q6",
+      "text": "Anything else the nurse should know?",
+      "generation_id": "slggen_9ceb1274e95343b29c364e7fddb823ee",
+      "model": "slg.3.md",
+      "avatar": "v2-subject-1",
+      "background": "solid",
+      "background_color": "#1F4FD8",
+      "output_file_id": "file_afa81c31c1434b39b63e159d6f13edac",
+      "duration_sec": 2.3,
+      "usage": {
+        "input_seconds": 2.3
+      },
+      "saved": "clips/q6.mp4",
+      "generated_at": "2026-12-23T08:16:11+00:00"
+    }
+  ]
+}
