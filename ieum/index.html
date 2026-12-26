@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="이음(Ieum) — 소규모 돌봄시설의 교대 인수인계 보드와 오픈 에이전틱 웹 비서. 오늘의 긴급 항목·이어서 할 일·전달 사항을 한 화면에 모으고, 에이전트가 찾아 답하고 기록하며, 근무 마감은 확인 후 확정합니다.">
+    <title>이음 (Ieum) · 교대 인수인계 보드</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="이음 처음으로">
+        <span class="brand-mark" aria-hidden="true">이음</span>
+        <span class="brand-text">Ieum · 교대 인수인계 보드</span>
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="#board">오늘의 보드</a>
+        <a href="#assistant">AI 비서</a>
+        <a href="#guide">시설 안내</a>
+        <a href="#how">어떻게 쓰나요</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">한빛공동생활가정 · 소규모 돌봄시설 교대 인수인계 (합성 데이터 데모)</p>
+        <h1 id="hero-title">근무가 바뀌는 순간,<br>놓치는 것이 없도록.</h1>
+        <p class="lead">
+          이음은 교대 전후의 인수인계를 <strong>긴급 · 이어서 할 일 · 전달 사항</strong> 세 갈래로 정리하고,
+          에이전트가 “지금 꼭 봐야 할 것”을 찾아 주며, 새 기록과 완료 처리, 근무 마감 확정까지 한 페이지에서 돕습니다.
+        </p>
+        <p class="demo-note" role="note">
+          <strong>합성 데이터 데모입니다.</strong> 이 페이지의 입주민·직원·전화번호·기록은 모두 가상이며 실제 개인정보가 아닙니다.
+          입력한 내용은 이 브라우저에만 저장됩니다.
+        </p>
+        <dl class="shift-card" aria-label="오늘 근무 정보">
+          <div>
+            <dt>오늘</dt>
+            <dd id="board-date">—</dd>
+          </div>
+          <div>
+            <dt>근무</dt>
+            <dd><span id="shift-name">—</span> · <span id="shift-hours">—</span></dd>
+          </div>
+          <div>
+            <dt>근무자</dt>
+            <dd id="shift-staff">—</dd>
+          </div>
+          <div>
+            <dt>다음 근무</dt>
+            <dd id="shift-next">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="board" class="board-section" aria-labelledby="board-title">
+        <div class="section-head">
+          <h2 id="board-title">오늘의 인수인계 보드</h2>
+          <p>교대 3분 전, 위에서부터 읽으면 됩니다. 카드의 <em>완료 처리</em>와 <em>지우기</em>는 언제든 되돌릴 수 있습니다.</p>
+        </div>
+
+        <ul class="counts" aria-label="오늘의 인수인계 현황">
+          <li class="count count-urgent"><span class="count-num" id="count-urgent">0</span><span class="count-label">긴급 · 지금 바로</span></li>
+          <li class="count count-follow"><span class="count-num" id="count-follow">0</span><span class="count-label">이어서 할 일</span></li>
+          <li class="count count-info"><span class="count-num" id="count-info">0</span><span class="count-label">전달 사항</span></li>
+          <li class="count count-done"><span class="count-num" id="count-done">0</span><span class="count-label">완료</span></li>
+        </ul>
+
+        <p id="board-status" class="board-status" role="status" hidden></p>
+
+        <div id="board-columns" class="board-columns" aria-live="polite"></div>
+
+        <div class="board-tools">
+          <details class="add-note" open>
+            <summary>새 인수인계 남기기</summary>
+            <form id="add-form" novalidate>
+              <div class="field-row">
+                <label for="add-resident">입주민</label>
+                <select id="add-resident" name="resident"></select>
+              </div>
+              <div class="field-row">
+                <label for="add-category">분류</label>
+                <select id="add-category" name="category"></select>
+              </div>
+              <div class="field-row">
+                <label for="add-priority">중요도</label>
+                <select id="add-priority" name="priority"></select>
+              </div>
+              <div class="field-row field-row-wide">
+                <label for="add-text">내용</label>
+                <textarea id="add-text" name="text" rows="2" maxlength="300" placeholder="예: 15:00에 혈압을 다시 재고 수첩에 남겨 주세요."></textarea>
+              </div>
+              <div class="field-row">
+                <label for="add-author">기록자</label>
+                <input id="add-author" name="author" type="text" maxlength="20" autocomplete="off">
+              </div>
+              <div class="field-row field-row-submit">
+                <button type="submit" class="primary-button">보드에 추가</button>
+              </div>
+            </form>
+            <p id="add-message" class="form-message" role="status"></p>
+          </details>
+
+          <div class="finalize-box">
+            <h3>근무 마감</h3>
+            <p>마감을 확정하면 이 보드는 잠기고, 아직 열려 있는 모든 항목이 보고서 번호와 함께 다음 근무로 이월됩니다. 확정은 되돌릴 수 없습니다.</p>
+            <button id="finalize-button" type="button" class="finalize-button">근무 마감 확인…</button>
+            <p id="finalize-report" class="finalize-report" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="finalize-dialog" class="finalize-dialog" aria-labelledby="finalize-dialog-title">
+        <h2 id="finalize-dialog-title">이번 근무 인수인계를 확정할까요?</h2>
+        <p id="finalize-dialog-text"></p>
+        <label for="finalize-closing-note">다음 근무자에게 남길 한 줄</label>
+        <textarea id="finalize-closing-note" rows="2" maxlength="300" placeholder="예: 야간에는 R-03 인슐린 투여와 R-06 수면 확인을 먼저 봐 주세요."></textarea>
+        <div class="dialog-actions">
+          <button id="finalize-confirm" type="button" class="finalize-confirm">인수인계 확정</button>
+          <button id="finalize-cancel" type="button" class="finalize-cancel">확정하지 않기</button>
+        </div>
+      </dialog>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">이음 AI 비서에게 물어보기</h2>
+        <p>
+          오늘 보드에서 <strong>긴급 항목</strong>만 골라 달라고 하거나, 특정 입주민 관련 기록을 찾게 하거나,
+          새 인수인계를 대신 남기게 할 수 있습니다. 근무 마감 확정은 반드시 아래 확인 창에서 한 번 더 묻습니다.
+        </p>
+        <p class="assistant-note">보내는 메시지와 이 페이지의 보드 내용은 아래 <strong>⚙ AI 모델 설정</strong>에서 고른 LLM 제공자에게 전송됩니다. 되돌릴 수 없는 동작은 실행 전에 확인합니다.</p>
+        <p id="assistant-status" role="status">비서를 연결하는 중… 이 문구가 계속 보이면 비서를 불러오지 못한 것입니다. 페이지는 그대로 사용할 수 있습니다.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI 모델 설정</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <section id="guide" class="guide-section" aria-labelledby="guide-title">
+        <div class="section-head">
+          <h2 id="guide-title">시설 안내 · 입소 준비</h2>
+          <p>비서에게 “면회 시간 알려줘”, “입소 준비 서류 뭐 있어?”라고 물어도 같은 내용을 답합니다. 다른 에이전트 사이트도 이 공개 안내만 읽을 수 있습니다.</p>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>한빛공동생활가정 <span class="guide-sub">(합성 데이터 데모)</span></h3>
+            <p>성인 발달장애인 6명이 함께 생활하는 소규모 공동생활가정(정원 6명)입니다. 자립생활 훈련과 건강·복약 지원, 가족 지원, 권익 옹호를 함께 제공합니다.</p>
+            <dl class="guide-list">
+              <dt>면회</dt>
+              <dd>화요일~일요일 10:00~17:00 (월요일 휴무) · 방문 전 전화 예약</dd>
+              <dt>상담 전화</dt>
+              <dd>09:00~18:00 · 02-0000-0000 (데모 번호)</dd>
+              <dt>이메일</dt>
+              <dd>hello@example.invalid (데모 주소)</dd>
+              <dt>응급</dt>
+              <dd>119에 먼저 연락 후 시설 야간 당직 02-0000-0001 (데모 번호)</dd>
+            </dl>
+          </article>
+          <article class="guide-card">
+            <h3>운영 프로그램</h3>
+            <ul>
+              <li><strong>자립생활 훈련</strong> — 요리, 세탁, 정리, 대중교통 이용 연습</li>
+              <li><strong>건강·복약 지원</strong> — 복약 확인, 병원 동행, 건강 수첩 기록</li>
+              <li><strong>지역사회 적응</strong> — 직업재활 작업장(주 2회), 지역 탐방, 문화 활동</li>
+              <li><strong>가족 지원</strong> — 정기 면회, 가족 상담, 귀가 일정 조율</li>
+              <li><strong>권익 옹호</strong> — 자기결정 지원, 입주민 회의(월 1회)</li>
+            </ul>
+          </article>
+          <article class="guide-card">
+            <h3>입소 준비 서류</h3>
+            <ul class="checklist">
+              <li>복지카드 사본</li>
+              <li>신분증 사본(입주민·보호자)</li>
+              <li>최근 3개월 이내 건강검진 결과 또는 진단서</li>
+              <li>복약 중인 약의 처방전과 복약 안내문</li>
+              <li>서비스 이용계획서(급여 결정 통지서)</li>
+              <li>개인정보 수집·이용 동의서</li>
+            </ul>
+          </article>
+          <article class="guide-card">
+            <h3>이음의 인수인계 원칙</h3>
+            <ol>
+              <li>교대 3분 전, 긴급 → 이어서 할 일 → 전달 사항 순으로 확인합니다.</li>
+              <li>긴급 항목은 시간·대상·해야 할 행동을 한 문장으로 적습니다.</li>
+              <li>의료 판단이나 복약 변경은 기록하지 않고, 담당 간호 인력에게 연락합니다.</li>
+              <li>근무 마감 시 인수인계를 확정하면 이 보드는 잠기고, 다음 근무자에게 이월됩니다.</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <section id="how" class="how-section" aria-labelledby="how-title">
+        <div class="section-head">
+          <h2 id="how-title">이음은 이렇게 작동합니다</h2>
+          <p>일반 웹페이지에 <strong>공개된 에이전트 네트워크</strong>를 얹은 오픈 에이전틱 웹사이트입니다. 서버도, 사이트가 내는 모델 비용도 필요하지 않습니다.</p>
+        </div>
+        <ol class="how-grid">
+          <li>
+            <h3>1 · 한눈에 보는 보드</h3>
+            <p>인수인계를 긴급·이어서 할 일·전달 사항으로 나눠 카드로 보여 주고, 완료·다시 열기·지우기를 페이지에서 바로 합니다.</p>
+          </li>
+          <li>
+            <h3>2 · 방문자 브라우저에서 도는 에이전트</h3>
+            <p>AI 비서는 방문자가 고른 LLM과 방문자 자신의 API 키(BYOK)로 이 브라우저 안에서 돌아갑니다. 키는 방문자의 LLM 제공자에게만 전송됩니다.</p>
+          </li>
+          <li>
+            <h3>3 · 안전한 마감</h3>
+            <p>긴급 항목 정리와 기록 추가는 에이전트가 돕지만, <strong>근무 마감 확정</strong>처럼 되돌릴 수 없는 일은 항상 방문자 확인 창을 거칩니다.</p>
+          </li>
+        </ol>
+        <p class="open-note">
+          <strong>공개 아티팩트(오픈 에이전틱 웹 명세 0.3):</strong>
+          <a href="agent-manifest.json">agent-manifest.json</a> ·
+          <a href="ieum_handover_board.network.json">ieum_handover_board.network.json</a> ·
+          <a href="links.json">links.json</a> ·
+          네트워크 URL <code>./ieum_handover_board</code> — 다른 에이전트 사이트가 방문자 동의 후 이 네트워크를 불러와 공개 안내(비서실·면회·입소 서류)를 읽을 수 있습니다.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>이음 (Ieum) — 소규모 돌봄시설 교대 인수인계 보드 · 오픈 에이전틱 웹 챌린지 출품작 (합성 데이터 데모)</p>
+      <p>모든 입주민·직원 정보는 가상입니다. 실제 의료 판단이나 복약 변경은 담당 인력에게 문의하세요.</p>
+    </footer>
+  </body>
+</html>

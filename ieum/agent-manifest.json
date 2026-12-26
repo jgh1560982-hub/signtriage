@@ -1,0 +1,85 @@
+{
+  "brand": "이음 인수인계 비서 · Ieum Handover Assistant",
+  "networks": [
+    {
+      "name": "ieum_handover_board",
+      "front_man": "handover_desk",
+      "hocon": "./ieum_handover_board.network.json",
+      "description": "오늘 근무 인수인계를 읽고, 새 기록을 남기고, 다음 근무자에게 넘길 인수인계를 확정합니다. (합성 데이터 데모)",
+      "tags": [
+        "agentified-website",
+        "care-handover",
+        "social-work",
+        "byok"
+      ],
+      "sample_queries": [
+        "오늘 인수인계에서 지금 바로 확인해야 할 긴급 항목만 알려줘.",
+        "R-04 정하은 님 관련 기록을 오늘 보드에서 찾아줘.",
+        "R-02 박서연 님 내일 간식은 과일로 준비하라는 메모를 '이어서 할 일'로 추가해줘.",
+        "HO-105 항목은 처리했어. 완료로 바꿔줘.",
+        "오늘 근무 인수인계를 확정하고 다음 근무자에게 넘겨줘.",
+        "면회 시간과 입소 준비 서류를 알려줘."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may load this network and read only the public facility guide shared through the action bridge, after their visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ieum_handover_board",
+    "front_man": "handover_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#145c4d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ieum_handover_board",
+        "front_man": "handover_desk",
+        "aliases": [
+          "ieum_handover_board",
+          "handover_desk"
+        ],
+        "url": "ieum_handover_board"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shift_board",
+      "search_handovers",
+      "get_facility_guide",
+      "add_handover",
+      "complete_followup",
+      "finalize_handover"
+    ]
+  }
+}

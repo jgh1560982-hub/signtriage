@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ieum_handover_board",
+      "front_man": "handover_desk",
+      "aliases": [
+        "ieum_handover_board",
+        "handover_desk"
+      ],
+      "url": "ieum_handover_board"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
